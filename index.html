@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Beauty Pro Accelerator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --gold:#C4922A;--gold-lt:#E8C57A;--gold-pale:#FBF6EC;--gold-border:rgba(196,146,42,0.3);
+  --blush:#C2707A;--blush-lt:#EDD5D8;--ink:#1A1209;--ink2:#3D2E1A;
+  --muted:#7A6040;--surface:#FEFCF8;--cream:#FDF9F2;--white:#FFFFFE;
+  --font-display:'Cormorant Garamond',serif;--font-body:'Jost',sans-serif;
+}
+html,body{font-family:var(--font-body);background:var(--cream);color:var(--ink);height:100%;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+.app{display:flex;flex-direction:column;min-height:100vh;max-width:480px;margin:0 auto;background:var(--white)}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:var(--ink);display:flex;z-index:9999;border-top:2px solid var(--gold);padding-bottom:env(safe-area-inset-bottom,0px)}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;padding:10px 4px 18px;gap:4px;cursor:pointer;border:none;background:none;color:rgba(255,255,255,0.45);font-family:var(--font-body);font-size:9px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;-webkit-appearance:none;appearance:none;touch-action:manipulation}
+.nav-item.active{color:var(--gold-lt)}
+.nav-item svg{width:22px;height:22px;flex-shrink:0;pointer-events:none}
+.screen{display:none;flex-direction:column;min-height:calc(100vh - 70px);padding-bottom:calc(90px + env(safe-area-inset-bottom,0px));overflow-y:auto;-webkit-overflow-scrolling:touch}
+.screen.active{display:flex}
+#screen-onboard{background:var(--ink);color:var(--white);align-items:center;justify-content:center;padding:2rem 2rem 6rem;text-align:center;min-height:100vh;display:flex;flex-direction:column}
+.ob-logo{font-family:var(--font-display);font-size:13px;letter-spacing:.3em;color:var(--gold-lt);text-transform:uppercase;margin-bottom:2rem}
+.ob-title{font-family:var(--font-display);font-size:48px;font-weight:600;line-height:1;color:var(--white);margin-bottom:.5rem}
+.ob-title em{color:var(--gold-lt);font-style:italic}
+.ob-sub{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:3rem}
+.ob-tagline{font-family:var(--font-display);font-size:20px;font-style:italic;color:rgba(255,255,255,.7);margin-bottom:3rem;line-height:1.5}
+.ob-input{width:100%;background:rgba(255,255,255,.08);border:1px solid var(--gold-border);border-radius:8px;padding:.875rem 1rem;font-family:var(--font-body);font-size:16px;color:var(--white);outline:none;margin-bottom:1rem;-webkit-appearance:none}
+.ob-input::placeholder{color:rgba(255,255,255,.3)}
+.ob-input:focus{border-color:var(--gold-lt)}
+.ob-btn{width:100%;background:var(--gold);color:var(--white);border:none;border-radius:8px;padding:1rem;font-family:var(--font-body);font-size:14px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;-webkit-appearance:none;touch-action:manipulation}
+.daily-hero{background:var(--ink);padding:2rem 1.5rem 1.75rem;position:relative;overflow:hidden;flex-shrink:0}
+.hero-greeting{font-size:11px;letter-spacing:.25em;text-transform:uppercase;color:var(--gold-lt);margin-bottom:.25rem}
+.hero-name{font-family:var(--font-display);font-size:36px;font-weight:600;color:var(--white);line-height:1;margin-bottom:.25rem}
+.hero-date{font-size:12px;color:rgba(255,255,255,.4)}
+.unlock-card{margin:1.25rem 1.25rem 0;background:var(--ink);border:1px solid var(--gold-border);border-radius:14px;padding:1.25rem;flex-shrink:0}
+.unlock-label{font-size:9px;letter-spacing:.25em;text-transform:uppercase;color:var(--gold-lt);margin-bottom:.5rem;font-weight:600;display:flex;align-items:center;gap:.5rem}
+.unlock-dot{width:6px;height:6px;background:var(--gold);border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.unlock-title{font-family:var(--font-display);font-size:18px;font-weight:600;color:var(--white);margin-bottom:.5rem;line-height:1.2}
+.unlock-body{font-size:13px;color:rgba(255,255,255,.6);line-height:1.65}
+.unlock-secret{font-size:10px;color:var(--gold);font-weight:600;letter-spacing:.1em;text-transform:uppercase;margin-top:.75rem}
+.affirmation-strip{margin:1.25rem 1.25rem 0;background:var(--gold-pale);border:1px solid var(--gold-border);border-radius:12px;padding:1.125rem 1.25rem;flex-shrink:0}
+.aff-label{font-size:9px;letter-spacing:.25em;text-transform:uppercase;color:var(--gold);margin-bottom:.5rem;font-weight:600}
+.aff-text{font-family:var(--font-display);font-size:17px;font-style:italic;color:var(--ink2);line-height:1.55}
+.aff-nav{display:flex;gap:6px;margin-top:.75rem;justify-content:flex-end}
+.aff-btn{background:none;border:1px solid var(--gold-border);border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--gold);font-size:18px;touch-action:manipulation;-webkit-appearance:none}
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:1.25rem 1.25rem 0;flex-shrink:0}
+.stat-box{background:var(--surface);border:1px solid var(--gold-border);border-radius:10px;padding:.875rem .75rem;text-align:center}
+.stat-num{font-family:var(--font-display);font-size:30px;font-weight:700;color:var(--gold);line-height:1}
+.stat-label{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:2px}
+.section-head{display:flex;align-items:center;gap:.75rem;padding:1.25rem 1.25rem .875rem;flex-shrink:0}
+.section-head-title{font-family:var(--font-display);font-size:22px;font-weight:600;color:var(--ink);flex:1}
+.section-head-badge{font-size:10px;font-weight:600;color:var(--muted);background:var(--surface);border:1px solid var(--gold-border);border-radius:20px;padding:3px 10px}
+.prog-wrap{padding:0 1.25rem .75rem;flex-shrink:0}
+.prog-track{background:rgba(196,146,42,.15);border-radius:100px;height:6px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold-lt));border-radius:100px;transition:width .4s ease}
+.checklist{padding:0 1.25rem;display:flex;flex-direction:column;gap:8px;margin-bottom:1.5rem}
+.ci{background:var(--white);border:1px solid rgba(196,146,42,.2);border-radius:12px;display:flex;align-items:flex-start;gap:.875rem;padding:.875rem 1rem;cursor:pointer;position:relative;touch-action:manipulation}
+.ci.done{background:var(--gold-pale);border-color:var(--gold)}
+.ci-check{width:26px;height:26px;border-radius:50%;border:2px solid rgba(196,146,42,.4);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;transition:all .2s}
+.ci.done .ci-check{background:var(--gold);border-color:var(--gold)}
+.ci-check svg{display:none;width:13px;height:13px;stroke:white;stroke-width:2.5}
+.ci.done .ci-check svg{display:block}
+.ci-body{flex:1}
+.ci-title{font-size:14px;font-weight:500;color:var(--ink);line-height:1.35}
+.ci.done .ci-title{text-decoration:line-through;color:var(--muted)}
+.ci-desc{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.5}
+.ci-tag{display:inline-block;font-size:9px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;background:var(--blush-lt);color:var(--blush);border-radius:20px;padding:2px 8px;margin-top:5px}
+.secrets-hero{background:var(--ink);padding:2rem 1.5rem 1.5rem;flex-shrink:0}
+.progress-ring-wrap{display:flex;align-items:center;gap:1.25rem;padding:1.25rem;background:var(--gold-pale);border-bottom:1px solid var(--gold-border);flex-shrink:0}
+.ring-info{flex:1}
+.ring-title{font-family:var(--font-display);font-size:18px;font-weight:600;color:var(--ink2)}
+.ring-sub{font-size:12px;color:var(--muted);margin-top:2px}
+.secret-cards{padding:1.25rem;display:flex;flex-direction:column;gap:10px}
+.sc{background:var(--white);border:1px solid rgba(196,146,42,.2);border-radius:14px;overflow:hidden;cursor:pointer;touch-action:manipulation}
+.sc.completed{border-left:4px solid var(--gold)}
+.sc-header{display:flex;align-items:center;padding:1rem 1.125rem;gap:.875rem}
+.sc-num{font-family:var(--font-display);font-size:28px;font-weight:700;color:var(--gold);min-width:42px}
+.sc-info{flex:1}
+.sc-title{font-size:14px;font-weight:600;color:var(--ink)}
+.sc-sub{font-size:12px;color:var(--muted);margin-top:2px}
+.sc-badge{font-size:10px;padding:3px 10px;border-radius:20px;font-weight:600;white-space:nowrap}
+.badge-new{background:var(--blush-lt);color:var(--blush)}
+.badge-done{background:var(--gold-pale);color:var(--gold)}
+.badge-bonus{background:#E8F0E8;color:#4A7A4A}
+.detail-wrap{display:none;flex-direction:column}
+.detail-wrap.show{display:flex}
+.list-wrap.hide{display:none}
+.back-bar{display:flex;align-items:center;padding:.875rem 1.25rem;border-bottom:1px solid var(--gold-border);background:var(--white);position:sticky;top:0;z-index:10;flex-shrink:0}
+.back-bar button{background:none;border:none;font-family:var(--font-body);font-size:14px;color:var(--muted);cursor:pointer;padding:.5rem;touch-action:manipulation;-webkit-appearance:none}
+.detail-hero{background:var(--ink);padding:2rem 1.5rem;flex-shrink:0}
+.detail-secret-num{font-size:10px;letter-spacing:.3em;color:var(--gold-lt);text-transform:uppercase;margin-bottom:.375rem}
+.detail-title{font-family:var(--font-display);font-size:34px;font-weight:600;color:var(--white);line-height:1.1}
+.detail-sub{font-family:var(--font-display);font-size:16px;font-style:italic;color:rgba(255,255,255,.5);margin-top:.5rem}
+.detail-body{padding:1.25rem;display:flex;flex-direction:column;gap:1rem}
+.detail-card{background:var(--white);border:1px solid var(--gold-border);border-radius:14px;overflow:hidden}
+.detail-card-head{background:var(--gold-pale);padding:.75rem 1.125rem;font-size:10px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;color:var(--gold)}
+.detail-card-body{padding:1.125rem;font-size:14px;color:var(--ink2);line-height:1.75}
+.action-items{list-style:none;display:flex;flex-direction:column;gap:10px}
+.action-items li{display:flex;gap:.75rem;font-size:14px;color:var(--ink2);line-height:1.55}
+.action-dot{width:8px;height:8px;background:var(--gold);border-radius:50%;flex-shrink:0;margin-top:6px}
+.script-box{background:rgba(196,146,42,.06);border-left:3px solid var(--gold);border-radius:0 8px 8px 0;padding:.875rem 1rem;font-family:var(--font-display);font-size:15px;font-style:italic;color:var(--ink2);line-height:1.6;margin:.5rem 0}
+.reflection-area{padding:0 1.25rem 1.25rem}
+.ref-label{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:.625rem}
+textarea.ref-input{width:100%;background:var(--surface);border:1px solid var(--gold-border);border-radius:10px;padding:.875rem;font-family:var(--font-body);font-size:14px;color:var(--ink);resize:vertical;min-height:90px;outline:none;line-height:1.6;-webkit-appearance:none}
+.complete-lesson-btn{width:calc(100% - 2.5rem);margin:0 1.25rem 1.5rem;background:var(--gold);color:var(--white);border:none;border-radius:10px;padding:1rem;font-family:var(--font-body);font-size:14px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;touch-action:manipulation;-webkit-appearance:none}
+.complete-lesson-btn.already{background:var(--muted)}
+.journal-hero{background:var(--ink);padding:2rem 1.5rem 1.5rem;flex-shrink:0}
+.journal-body{padding:1.25rem;display:flex;flex-direction:column;gap:.875rem}
+.jp{background:var(--white);border:1px solid var(--gold-border);border-radius:12px;overflow:hidden}
+.jp-q{background:var(--gold-pale);padding:.75rem 1rem;font-size:13px;font-weight:600;color:var(--ink2)}
+.jp-secret{font-size:10px;font-weight:400;color:var(--muted);margin-top:1px}
+textarea.jp-a{width:100%;background:var(--white);border:none;padding:.875rem 1rem;font-family:var(--font-body);font-size:14px;color:var(--ink);resize:vertical;min-height:70px;outline:none;line-height:1.6;-webkit-appearance:none}
+.save-journal-btn{width:100%;background:var(--ink);color:var(--gold-lt);border:1px solid var(--gold-border);border-radius:10px;padding:1rem;font-family:var(--font-body);font-size:14px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;touch-action:manipulation;-webkit-appearance:none;margin-bottom:1.5rem}
+.past-entries{padding:0 1.25rem 1.5rem}
+.pe-head{font-size:11px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin-bottom:.75rem}
+.pe-card{background:var(--white);border:1px solid var(--gold-border);border-radius:10px;padding:.875rem 1rem;margin-bottom:8px}
+.pe-date{font-size:10px;color:var(--gold);font-weight:600;letter-spacing:.1em;text-transform:uppercase;margin-bottom:.5rem}
+.pe-text{font-size:13px;color:var(--muted);line-height:1.55}
+.numbers-hero{background:var(--ink);padding:2rem 1.5rem 1.5rem;flex-shrink:0}
+.numbers-body{padding:1.25rem;display:flex;flex-direction:column;gap:1rem}
+.num-section{background:var(--white);border:1px solid var(--gold-border);border-radius:14px;overflow:hidden}
+.num-section-head{background:var(--gold-pale);padding:.75rem 1.125rem}
+.num-section-title{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.num-fields{padding:1rem 1.125rem;display:flex;flex-direction:column;gap:.75rem}
+.num-field{display:flex;align-items:center;gap:.75rem}
+.num-label{font-size:13px;color:var(--muted);flex:1}
+.num-input{width:100px;background:var(--surface);border:1px solid var(--gold-border);border-radius:7px;padding:.5rem .75rem;font-family:var(--font-body);font-size:16px;color:var(--ink);outline:none;text-align:right;-webkit-appearance:none}
+.num-result-row{padding:.875rem 1.125rem;border-top:1px solid var(--gold-border);display:flex;align-items:center;justify-content:space-between}
+.num-result-label{font-size:12px;color:var(--muted)}
+.num-result-val{font-family:var(--font-display);font-size:22px;font-weight:700;color:var(--gold)}
+.insight-box{background:rgba(196,146,42,.07);border-left:3px solid var(--gold);border-radius:0 10px 10px 0;padding:.875rem 1rem;font-size:13px;color:var(--ink2);line-height:1.6;margin:0 1.125rem 1rem}
+.income-goal-box{background:var(--ink);border-radius:14px;padding:1.25rem;margin-bottom:1rem}
+.ig-label{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold-lt);margin-bottom:.75rem}
+.ig-row{display:flex;align-items:center;gap:.75rem;margin-bottom:.75rem}
+.ig-label2{font-size:13px;color:rgba(255,255,255,.6);flex:1}
+.ig-input{width:110px;background:rgba(255,255,255,.08);border:1px solid var(--gold-border);border-radius:7px;padding:.5rem .75rem;font-family:var(--font-body);font-size:16px;color:var(--white);outline:none;text-align:right;-webkit-appearance:none}
+.ig-result{margin-top:.75rem;padding-top:.75rem;border-top:1px solid rgba(196,146,42,.2)}
+.ig-result-label{font-size:11px;color:rgba(255,255,255,.4);margin-bottom:.25rem}
+.ig-result-num{font-family:var(--font-display);font-size:32px;font-weight:700;color:var(--gold-lt)}
+.wins-hero{background:var(--ink);padding:2rem 1.5rem 1.5rem;flex-shrink:0}
+.wins-body{padding:1.25rem}
+.win-form{background:var(--white);border:1px solid var(--gold-border);border-radius:14px;padding:1.125rem;margin-bottom:1.25rem}
+.win-form-label{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:.5rem}
+textarea.win-input{width:100%;background:var(--surface);border:1px solid var(--gold-border);border-radius:8px;padding:.75rem;font-family:var(--font-body);font-size:14px;color:var(--ink);resize:vertical;min-height:70px;outline:none;line-height:1.6;margin-bottom:.75rem;-webkit-appearance:none}
+.win-cats{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:.875rem}
+.win-cat-btn{font-size:11px;font-weight:600;padding:6px 14px;border-radius:20px;border:1px solid var(--gold-border);background:var(--surface);color:var(--muted);cursor:pointer;touch-action:manipulation;-webkit-appearance:none}
+.win-cat-btn.active{background:var(--gold);color:var(--white);border-color:var(--gold)}
+.add-win-btn{width:100%;background:var(--gold);color:var(--white);border:none;border-radius:8px;padding:1rem;font-family:var(--font-body);font-size:14px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;touch-action:manipulation;-webkit-appearance:none}
+.win-board-head{font-size:11px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin-bottom:.75rem}
+.win-card{background:var(--white);border:1px solid var(--gold-border);border-radius:12px;padding:.875rem 1rem;margin-bottom:8px;display:flex;gap:.875rem;align-items:flex-start}
+.win-icon{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.win-card-body{flex:1}
+.win-card-date{font-size:10px;color:var(--gold);font-weight:600;letter-spacing:.08em;text-transform:uppercase;margin-bottom:3px}
+.win-card-text{font-size:13px;color:var(--ink2);line-height:1.5}
+.win-card-cat{font-size:10px;font-weight:600;color:var(--muted);margin-top:3px;text-transform:uppercase}
+.modal-overlay{position:fixed;inset:0;background:rgba(26,18,9,.85);z-index:99999;display:flex;align-items:center;justify-content:center;padding:1.5rem;opacity:0;pointer-events:none;transition:opacity .3s}
+.modal-overlay.show{opacity:1;pointer-events:all}
+.modal-box{background:var(--white);border-radius:20px;width:100%;max-width:400px;overflow:hidden}
+.modal-head{background:var(--ink);padding:2rem 1.5rem 1.5rem;text-align:center}
+.modal-icon{font-size:52px;margin-bottom:.75rem;display:block}
+.modal-title{font-family:var(--font-display);font-size:28px;font-weight:700;color:var(--gold-lt);line-height:1.1;margin-bottom:.375rem}
+.modal-sub{font-size:12px;letter-spacing:.15em;text-transform:uppercase;color:rgba(255,255,255,.4)}
+.modal-body{padding:1.5rem}
+.modal-message{font-family:var(--font-display);font-size:16px;font-style:italic;color:var(--ink2);line-height:1.65;margin-bottom:1.25rem;text-align:center}
+.modal-close{width:100%;background:var(--gold);color:var(--white);border:none;border-radius:10px;padding:1rem;font-family:var(--font-body);font-size:14px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;touch-action:manipulation;-webkit-appearance:none}
+.weekly-grid{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:1.25rem}
+.weekly-stat{background:var(--gold-pale);border:1px solid var(--gold-border);border-radius:10px;padding:.875rem;text-align:center}
+.weekly-stat-num{font-family:var(--font-display);font-size:28px;font-weight:700;color:var(--gold)}
+.weekly-stat-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-top:2px}
+.toast{position:fixed;bottom:calc(100px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--gold-lt);border:1px solid var(--gold-border);padding:.75rem 1.5rem;border-radius:100px;font-size:13px;font-weight:500;opacity:0;transition:all .35s;pointer-events:none;z-index:99998;white-space:nowrap;max-width:90vw}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.ring-svg{transform:rotate(-90deg)}
+.ring-bg{fill:none;stroke:rgba(196,146,42,.15);stroke-width:6}
+.ring-prog{fill:none;stroke:var(--gold);stroke-width:6;stroke-linecap:round;transition:stroke-dashoffset .6s ease}
+</style>
+</head>
+<body>
+<div class="app">
+
+<div id="screen-onboard">
+  <div class="ob-logo">Salon Business School</div>
+  <div class="ob-title">Think &amp; <em>Get Rich</em></div>
+  <div style="font-family:var(--font-display);font-size:28px;color:var(--gold-lt);margin-bottom:.25rem">Beauty Pro</div>
+  <div class="ob-sub">Daily Success System</div>
+  <div class="ob-tagline">"Create the highest, grandest vision possible for your life, because you become what you believe."</div>
+  <input class="ob-input" id="ob-name" type="text" placeholder="Enter your first name to begin..." maxlength="30" autocomplete="off">
+  <button class="ob-btn" id="start-btn">Begin My Journey</button>
+</div>
+
+<div id="main-app" style="display:none">
+
+  <div id="screen-daily" class="screen active">
+    <div class="daily-hero">
+      <div class="hero-greeting">Good <span id="time-of-day">morning</span>,</div>
+      <div class="hero-name" id="hero-name">Beauty Pro</div>
+      <div class="hero-date" id="hero-date"></div>
+    </div>
+    <div class="unlock-card">
+      <div class="unlock-label"><span class="unlock-dot"></span> Today's Unlock</div>
+      <div class="unlock-title" id="unlock-title"></div>
+      <div class="unlock-body" id="unlock-body"></div>
+      <div class="unlock-secret" id="unlock-secret"></div>
+    </div>
+    <div class="affirmation-strip">
+      <div class="aff-label">Today's Affirmation</div>
+      <div class="aff-text" id="aff-text"></div>
+      <div class="aff-nav">
+        <button class="aff-btn" id="aff-prev">&#8249;</button>
+        <button class="aff-btn" id="aff-next">&#8250;</button>
+      </div>
+    </div>
+    <div class="stats-row">
+      <div class="stat-box"><div class="stat-num" id="stat-streak">0</div><div class="stat-label">Days Active</div></div>
+      <div class="stat-box"><div class="stat-num" id="stat-tasks">0</div><div class="stat-label">Done Today</div></div>
+      <div class="stat-box"><div class="stat-num" id="stat-secrets">0</div><div class="stat-label">Secrets Done</div></div>
+    </div>
+    <div class="section-head">
+      <div class="section-head-title">Today's Habits</div>
+      <div class="section-head-badge" id="prog-label">0 / 12</div>
+    </div>
+    <div class="prog-wrap"><div class="prog-track"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div></div>
+    <div class="checklist" id="checklist"></div>
+  </div>
+
+  <div id="screen-secrets" class="screen">
+    <div class="list-wrap" id="secrets-list">
+      <div class="secrets-hero">
+        <div style="font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold-lt);margin-bottom:.375rem">Your Growth Library</div>
+        <div style="font-family:var(--font-display);font-size:38px;font-weight:600;color:var(--white);line-height:1">The 10 Secrets</div>
+        <div style="font-size:12px;color:rgba(255,255,255,.35);margin-top:.5rem">Tap any secret to dive deep</div>
+      </div>
+      <div class="progress-ring-wrap">
+        <svg class="ring-svg" width="60" height="60" viewBox="0 0 60 60">
+          <circle class="ring-bg" cx="30" cy="30" r="24"/>
+          <circle class="ring-prog" id="ring-prog" cx="30" cy="30" r="24" stroke-dasharray="150.8" stroke-dashoffset="150.8"/>
+        </svg>
+        <div class="ring-info">
+          <div class="ring-title" id="ring-title">Start your journey</div>
+          <div class="ring-sub" id="ring-sub">Complete secrets to track progress</div>
+        </div>
+      </div>
+      <div class="secret-cards" id="secret-cards"></div>
+    </div>
+    <div class="detail-wrap" id="secret-detail"></div>
+  </div>
+
+  <div id="screen-journal" class="screen">
+    <div class="journal-hero">
+      <div style="font-size:10px;letter-spacing:.25em;text-transform:uppercase;color:var(--gold-lt);margin-bottom:.375rem">Reflect &amp; Grow</div>
+      <div style="font-family:var(--font-display);font-size:38px;font-weight:600;color:var(--white);line-height:1" id="journal-date"></div>
+    </div>
+    <div class="journal-body" id="journal-prompts"></div>
+    <div style="padding:0 1.25rem"><button class="save-journal-btn" id="save-journal-btn">Save Today's Reflection</button></div>
+    <div class="past-entries" id="past-entries"></div>
+  </div>
+
+  <div id="screen-numbers" class="screen">
+    <div class="numbers-hero">
+      <div style="font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold-lt);margin-bottom:.375rem">Know Your Numbers</div>
+      <div style="font-family:var(--font-display);font-size:38px;font-weight:600;color:var(--white);line-height:1">My Income<br>Dashboard</div>
+      <div style="font-size:12px;color:rgba(255,255,255,.35);margin-top:.5rem">Secret #10: Track what drives your growth</div>
+    </div>
+    <div class="numbers-body">
+      <div class="income-goal-box">
+        <div class="ig-label">6-Figure Goal Calculator</div>
+        <div class="ig-row"><div class="ig-label2">Annual take-home income goal (includes 20% retail &amp; 15% tips)</div><input class="ig-input" id="ig-annual" type="number" inputmode="numeric" placeholder="0"></div>
+        <div class="ig-row"><div class="ig-label2">Your commission rate (%)</div><input class="ig-input" id="ig-commission" type="number" inputmode="numeric" placeholder="0"></div>
+        <div class="ig-row"><div class="ig-label2">Days you work per week</div><input class="ig-input" id="ig-days" type="number" inputmode="numeric" placeholder="0"></div>
+        <div class="ig-row"><div class="ig-label2">Weeks you work per year</div><input class="ig-input" id="ig-weeks" type="number" inputmode="numeric" placeholder="0"></div>
+        <div class="ig-row"><div class="ig-label2">Hours you work per day</div><input class="ig-input" id="ig-hours" type="number" inputmode="numeric" placeholder="0"></div>
+        <div class="ig-result"><div class="ig-result-label">You need to generate in services per hour:</div><div class="ig-result-num" id="ig-result">—</div></div>
+      </div>
+      <div class="num-section">
+        <div class="num-section-head"><div class="num-section-title">Price Per Minute</div></div>
+        <div class="num-fields">
+          <div class="num-field"><div class="num-label">Service price ($)</div><input class="num-input" id="ppm-price" type="number" inputmode="numeric" placeholder="0"></div>
+          <div class="num-field"><div class="num-label">Minutes to complete</div><input class="num-input" id="ppm-mins" type="number" inputmode="numeric" placeholder="0"></div>
+        </div>
+        <div class="num-result-row"><div class="num-result-label">Your price per minute</div><div class="num-result-val" id="ppm-val">—</div></div>
+        <div class="insight-box" id="ppm-insight" style="display:none"></div>
+      </div>
+      <div class="num-section">
+        <div class="num-section-head"><div class="num-section-title">Retention Value Calculator</div></div>
+        <div class="num-fields">
+          <div class="num-field"><div class="num-label">New guests per month</div><input class="num-input" id="ret-new" type="number" inputmode="numeric" placeholder="0"></div>
+          <div class="num-field"><div class="num-label">Average ticket ($)</div><input class="num-input" id="ret-ticket" type="number" inputmode="numeric" placeholder="0"></div>
+          <div class="num-field"><div class="num-label">Current new guest retention (%)</div><input class="num-input" id="ret-current" type="number" inputmode="numeric" placeholder="0"></div>
+          <div class="num-field"><div class="num-label">Target new guest retention (%)</div><input class="num-input" id="ret-target" type="number" inputmode="numeric" placeholder="0"></div>
+        </div>
+        <div class="num-result-row"><div class="num-result-label">Extra annual revenue</div><div class="num-result-val" id="ret-val">—</div></div>
+        <div class="insight-box" id="ret-insight" style="display:none"></div>
+      </div>
+      <div class="num-section">
+        <div class="num-section-head"><div class="num-section-title">Daily Sales Goal</div></div>
+        <div class="num-fields">
+          <div class="num-field"><div class="num-label">Weekly income goal ($)</div><input class="num-input" id="dsg-weekly" type="number" inputmode="numeric" placeholder="0"></div>
+          <div class="num-field"><div class="num-label">Days you work per week</div><input class="num-input" id="dsg-days" type="number" inputmode="numeric" placeholder="0"></div>
+        </div>
+        <div class="num-result-row"><div class="num-result-label">Daily target to hit</div><div class="num-result-val" id="dsg-val">—</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="screen-wins" class="screen">
+    <div class="wins-hero">
+      <div style="font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold-lt);margin-bottom:.375rem">Celebrate Every Step</div>
+      <div style="font-family:var(--font-display);font-size:38px;font-weight:600;color:var(--white);line-height:1">My Wins<br>Board</div>
+    </div>
+    <div class="wins-body">
+      <div class="win-form">
+        <div class="win-form-label">Log a win</div>
+        <textarea class="win-input" id="win-input" placeholder="Describe your win: guest transformation, income goal hit, new technique mastered..."></textarea>
+        <div class="win-cats">
+          <button class="win-cat-btn active" data-cat="guest">Guest Win</button>
+          <button class="win-cat-btn" data-cat="money">Money Win</button>
+          <button class="win-cat-btn" data-cat="skill">Skill Win</button>
+          <button class="win-cat-btn" data-cat="mindset">Mindset Win</button>
+          <button class="win-cat-btn" data-cat="team">Team Win</button>
+        </div>
+        <button class="add-win-btn" id="add-win-btn">Add to Wins Board</button>
+      </div>
+      <div class="win-board-head">Your Wins</div>
+      <div id="wins-list"></div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span class="modal-icon" id="modal-icon">&#11088;</span>
+        <div class="modal-title" id="modal-title"></div>
+        <div class="modal-sub" id="modal-sub"></div>
+      </div>
+      <div class="modal-body">
+        <div class="modal-message" id="modal-message"></div>
+        <div id="modal-extra"></div>
+        <button class="modal-close" id="modal-close-btn">Keep Going</button>
+      </div>
+    </div>
+  </div>
+
+  <nav id="main-nav">
+    <button class="nav-item active" id="nav-daily">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      Daily
+    </button>
+    <button class="nav-item" id="nav-secrets">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
+      Secrets
+    </button>
+    <button class="nav-item" id="nav-journal">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      Journal
+    </button>
+    <button class="nav-item" id="nav-numbers">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg>
+      Numbers
+    </button>
+    <button class="nav-item" id="nav-wins">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      Wins
+    </button>
+  </nav>
+</div>
+
+<div class="toast" id="toast"></div>
+</div>
+
+<script>
+var AFFIRMATIONS=['I am a transformer. Every guest who sits in my chair leaves more confident than when they arrived.','I think like a pro, I act like a pro, and I earn like a pro. Six figures is not a dream. It is my destination.','I am at cause in my life. I do not wait for results. I create them.','Confidence is my superpower. I build it every single day through practice and dedication.','I am the diamond ring, not the paper clip. I am irreplaceable and worth every penny.','Selling is serving. When I recommend, I am giving someone a gift they did not know they needed.','I dress to inspire, not just express. My presence tells guests: I can change your life.','My past does not define my future. It prepares me for it.','I am a Beauty Buddy. I truly see my guests and help them shine in ways they never imagined.','Success takes the stairs. Every yes, every hard day, every uncomfortable service builds my foundation.','I invest in myself and it multiplies. Every skill I grow returns tenfold.','My loyalty, integrity, and passion are building a legacy that outlasts any trend.','I am worthy of wealth, abundance, and a career I love.','The front of the jersey matters more than the name on the back. My team elevates me.','I create wealth by creating value. Money is energy, and I generate it by serving deeply.','Confidence is not waiting until I feel ready. It is taking the first step and trusting the process.','I rebook with confidence because I know the value I deliver.','I am not just a service provider. I am a guide, a trusted advisor, and a life-changer.'];
+
+var CHECKLIST=[{id:'c01',title:'Morning Affirmation',desc:'Read today\'s affirmation out loud 3 times with conviction and let it land.',tag:'Confidence'},{id:'c02',title:'Dress to Inspire',desc:'Choose an outfit that makes you look like the professional your guests aspire to become.',tag:'Secret #5'},{id:'c03',title:'Visualize Your Guest List',desc:'Spend 5 minutes envisioning the ideal transformation for each person in your chair today.',tag:'Be at Cause'},{id:'c04',title:'Ask the Magic Question',desc:'"What is the most important part of your visit today?" Ask every single guest.',tag:'Transformer'},{id:'c05',title:'Make One Recommendation',desc:'Educate at least one guest on a product that will help maintain their results at home.',tag:'Sales'},{id:'c06',title:'Rebook Before They Leave',desc:'Confidently schedule a specific return date before every guest walks out the door.',tag:'Retention'},{id:'c07',title:'Practice Your Craft',desc:'Watch a tutorial, practice a technique, or invest 15 minutes in skill-building today.',tag:'Think Like a Pro'},{id:'c08',title:'Energy Check',desc:'Ask: is the energy I am bringing today drawing guests in or pushing them away?',tag:'Secret #5'},{id:'c09',title:'Beauty Buddy Moment',desc:'Apply one Beauty Buddy principle: observe a guest\'s undertones, face shape, or total look.',tag:'Beauty Buddy'},{id:'c10',title:'Team Contribution',desc:'Contribute something positive to your team today: support, an idea, or genuine encouragement.',tag:'Power of Team'},{id:'c11',title:'Gratitude and Wealth Mindset',desc:'Write one thing you are grateful for in this career. Abundance starts with noticing what is already here.',tag:'Why Wealth Wins'},{id:'c12',title:'Log a Win',desc:'Record one win from today: guest transformation, income goal hit, or a moment of growth.',tag:'Success'}];
+
+var SECRETS=[{num:1,title:'Confidence',sub:'Build the belief that changes everything',intro:'Confidence is not a feeling. It is a deep trust in yourself and the process. From the Latin confidere: to trust with. Real confidence is earned through practice, not gifted to those who feel ready.',story:'Jen\'s first haircut stretched to double the time. She froze, nearly cried, and ran to the back room. Her grandmother followed and said: This is not about you. It is about them. When you make it about your fear, the guest feels it. You have to grow your confidence. Those words became the foundation of her career.',insight:'Michael Jordan was cut from his high school varsity team. He used that rejection as fuel, waking up early, practicing harder, showing up even when it hurt. Confidence is like a muscle. Work it or lose it.',scripts:['I love this idea, tell me more about why this matters to you right now.','I have got you. Let\'s make sure you walk out of here feeling exactly like yourself.'],actions:['Pull out a mannequin head this week: 20 minutes of practice builds more confidence than 2 hours of scrolling','Reframe fear as excitement. Your nervous system cannot tell the difference. You choose the label.','When doubt creeps in, shift focus: This is about my guest, not about me','After every challenging appointment, ask: what did I learn? Not: should I quit?']},{num:2,title:'Sales Skills',sub:'Serving is selling: change how you see it forever',intro:'Selling comes from the Old English sellan, meaning to give voluntarily in response to a request. You already sell every single day. The only question is whether you are doing it with intention.',story:'Lindsay\'s dad sold cars differently. When a young man came to look at a Camaro, every other salesman dismissed him. Lindsay\'s dad asked: What has you interested in this one? The man explained it was to honor his late father\'s dream. Her dad did not sell a car that day. He delivered a legacy.',insight:'Persuasion means to advise through conversation. It is collaborative. Convincing means to conquer. It shuts the door. Stay in conversation. Ask what a guest loves about a look before you mention what will not work.',scripts:['What do you love most about this look: is it the color, the volume, or the feeling it gives you?','I would love to send you home with something that keeps this result going. Can I show you what I use?'],actions:['Replace "Do you want to add anything?" with "I would love to recommend something that will help you maintain this"','Focus on the outcome, not the price. Paint the picture of how they will feel.','Practice persuasion over convincing: stay curious, stay in conversation','Count how many product conversations you have this week. Awareness is the first step.']},{num:3,title:'Be a Transformer',sub:'Move from informing to life-changing',intro:'An informer gives facts. A transformer changes how someone feels about themselves. People do not act on logic. They move from emotion. When you connect a guest to a feeling, you become unforgettable.',story:'Ten-year-old Lindsay walked onto a soccer field with a French twist from her stylist Annette. She had never felt elegant or powerful before that moment. Annette did not do hair that day. She unlocked something that had been bottled up inside a little girl. That is transformation.',insight:'Sara Blakely did not create Spanx because she loved pantyhose. She obsessed over a specific problem until she found the solution that made millions of women feel differently in their own bodies. Obsess over your guests problems. The solutions are your most valuable services.',scripts:['What is the most important part of your visit today?','When you leave here, how do you want to feel walking out the door?'],actions:['Ask the magic question with every single guest today. No exceptions.','After each service, note: did they leave feeling different? What created that shift?','Identify one guest problem this week that you can solve with a tailored solution','Obsess over one unspoken guest challenge and build a solution around it']},{num:4,title:'Think Like a Pro',sub:'Commitment and consistency beat talent alone',intro:'A professional does the work because it needs to be done, not just when they feel inspired. An amateur stops when it gets hard. The beauty industry loses 90% of graduates within ten years. The pros who remain showed up when others did not.',story:'Kobe Bryant was already drenched in sweat when his young teammate arrived at 6 AM because Kobe had started at 4. After tearing his Achilles tendon mid-game, he took his two free throws and walked off the court. His rule: If you skip one day, it becomes easier to skip the next.',insight:'In 20 years behind the chair, missing only five days is not shared to boast. It is shared to show the mindset. Professionals and amateurs both love what they do. The difference is what they do when they do not feel like it.',scripts:['After a difficult guest call-back: Thank you for letting me know. Can I ask what part did not feel right? I want to make sure I learn from this.'],actions:['Track your consistency this month. How many days did you show up fully committed?','When a hard appointment happens, ask what can I learn instead of should I quit','Practice one service that makes you uncomfortable. Build the professional muscle.','Do one thing before you feel ready. That is exactly what pros do.']},{num:5,title:'Dress to Impress',sub:'Your wardrobe is a professional tool, not just fabric',intro:'You have 0.01 seconds to make a first impression. A Kellogg study showed that people wearing lab coats performed better on precision tasks because what you wear changes how you think. Your wardrobe is a communication tool.',story:'Even when resources were tight, the choice was made to shop secondhand stores with intention, investing in accessories like belts, scarves, and earrings to elevate every outfit. Guests needed to look and think: she can take me somewhere better.',insight:'Ask yourself every morning: Am I dressed like the person my guest aspires to become? If the answer is no, something needs to change. Sweatpants in a salon say I am just getting through the day. Intentional dress says I am here to transform your life.',scripts:['Not a verbal script. Make it visual. Create three outfit formulas this week that you rotate confidently.'],actions:['Audit your work wardrobe this week: does each piece project the professional you want to be?','Apply the 3-ways rule: every piece should pair with at least 3 other items you own','Invest in one quality accessory that elevates multiple outfits','Ask: would I feel proud wearing this if a guest photographed me for their Instagram?']},{num:6,title:'The Power of Team',sub:'Synergy takes you further than solo ever can',intro:'Synergy is the whole being greater than the sum of its parts. A solo stylist can go far. But a team that shares a mission, covers each other\'s blind spots, and plays for the front of the jersey creates something extraordinary.',story:'In 1980, a group of US college hockey players, not professionals, defeated the dominant Soviet team at the Olympics. Coach Herb Brooks said: It is what is on the front of the jersey that matters more than the name on the back. They were not 20 individuals. They were one unstoppable force.',insight:'Treating guests as personal property keeps stylists small and alone. When you prioritize the mission over the ego, guests always win and so does your income.',scripts:['When evaluating a team: What does this team\'s shared vision look like? How do they define success together?'],actions:['Ask: am I playing for the front of the jersey or am I protecting my own name?','Find one way to support a team member this week. It comes back.','Reflect: where in your career are you working solo when collaboration would multiply your results?','Identify your equivalent team: mentors, peers, masterminds']},{num:7,title:'Why Wealth Wins',sub:'Money is energy: a reflection of value you create',intro:'Wealth, from the Old English weal, means well-being. Money is not the enemy. It is proof that you served someone meaningfully. Every dollar a guest gives you represents confidence delivered, transformation created, and a ripple effect in their life.',story:'Growing up in a trailer, asking friends to drop off at the top of the road. The family was nominated on a radio station to receive Christmas gifts. Instead of letting that create shame, it ignited a determination to create a life and give back on personal terms.',insight:'Scarcity mindset says there is never enough. Abundance mindset says the more I create, the more there is to give. The most successful beauty professionals are not just skilled. They are deeply committed to serving others. Wealth flows toward those who generate the most value.',scripts:['The value I create in this salon changes lives and my income reflects that. I am worthy of six figures.'],actions:['Write down one money belief from your childhood. Is it serving you or holding you back?','Calculate the real value you created for guests this week, not just the revenue collected','Identify one way that more wealth would let you give back or invest in your growth','Replace one scarcity thought with an abundance statement out loud today']},{num:8,title:'Be at Cause',sub:'Stop reacting. Start creating your results.',intro:'Cause: the producer of an effect. Effect: something brought about by a cause. When you are at cause, you do not wait for things to happen. You make them happen. Reactive stylists wait for guests to ask for more. Proactive stylists paint a vision and invite guests into it.',story:'Lindsay was sulking over a light schedule when her mentor Cheryl said: Just a haircut? No, that is someone who trusts you with their time. What could you add to create something extraordinary for them? Cheryl could turn a slow day into the biggest sales day of the month.',insight:'When you lead with discounts, you are at effect of the guest\'s decisions. Guests who come for a deal leave for a better deal. Guests who come for your expertise and care stay because they cannot get what you give anywhere else.',scripts:['Before you leave today, I want to share a few ideas that could take your results even further. Would you be open to that?','In order to maintain what we created today, you will want to come back in X weeks. Let\'s get that reserved now.'],actions:['Journal tonight: for each guest tomorrow, write the ideal transformation you will offer them','Identify one accidental discount you have been giving. Prepare to address it kindly this week.','When someone no-shows, lead with grace and a check-in before any policy conversation','Replace one reactive habit with a proactive intention starting tomorrow morning']},{num:9,title:'Be a Beauty Buddy',sub:'From service provider to irreplaceable partner',intro:'Your guests do not just want a service. They want someone who truly sees them. When you perform a color analysis, study their face shape, and build a total look strategy, you stop being a stylist and become their most trusted beauty partner.',story:'Sarah came in wanting to go silver from a level 5 with red undertones. Instead of refusing or simply complying, a color analysis was done, revealing she was a Spring, best suited for warm light tones. The result was a luminous strawberry blonde that made her features glow. That is not a haircut. That is a revelation.',insight:'The CreaClip, a DIY hair-cutting tool that went viral, proved the beauty industry is not untouchable. Guests will always find alternatives to transactional service. But they will never find an alternative to a Beauty Buddy who makes them feel genuinely seen, understood, and celebrated.',scripts:['Before we get started, I would love to do a quick color and face shape analysis. It only takes a minute and it changes everything.','I noticed something that would really elevate your overall look. Would you be open to hearing about it?'],actions:['Perform a color analysis or face shape observation with at least one guest today','Introduce one small surprise or upgrade in an appointment, something they did not expect','Ask: what would make you look forward to seeing yourself in the mirror every single morning?','Study one trend this week and think: how would I tailor this specifically to my top 5 guests?']},{num:10,title:'Success Takes the Stairs',sub:'Every step up builds the strength to stay at the top',intro:'Elevators are fast. But they do not build strength. The Invisible-to-Success model shows the real path: Invisible, Crisis, Urgency, Stability, Abundance, Success. You cannot skip stages. Every stage has its formula. Every step builds what the next one requires.',story:'In the second year of building a career, saying yes to a service that felt uncomfortable with shaking palms. The guest loved it. That same guest booked highlights. One yes to discomfort opened a relationship and a referral chain. That is the stairs mentality at work.',insight:'Only 24% of new guests return to a salon. Not because of price, but because they felt like just another head in a chair. One stylist focused on retention alone and generated an extra $16,598 in one year without adding a single new guest.',scripts:['In order to maintain the beautiful work we did today, we will want to see you back in X weeks. That puts us at a specific date. Let\'s get that reserved for you right now.'],actions:['Calculate your price per minute for your top 3 services. Which is the most efficient?','Identify which stage of the staircase you are in right now: Invisible, Crisis, Urgency, Stability, Abundance, or Success','Practice your rebooking script out loud until it sounds natural and confident','Say yes to one service or opportunity this week that stretches you outside your comfort zone']},{num:11,title:'Loyalty',sub:'The secret ingredient that holds everything together',isBonus:true,intro:'Loyalty is like oxygen for a thriving salon culture. It allows trust, collaboration, and creativity to breathe and grow. Disloyalty is like smoke: it spreads quickly, clouds everything, and suffocates the environment.',story:'Disloyalty rarely announces itself. It begins quietly: skipped meetings, passive questions like Are you really happy here?, growing complaints. One disloyal team member can erode an entire culture before anyone realizes where the cloud came from.',insight:'Loyalty means being honest, respectful, and intentional in how you show up every single day. How you show up for your team, your guests, and yourself is the foundation of everything you build in this industry.',scripts:['If you are leaving a role: I have decided to take a new direction, and I wanted to tell you directly and respectfully. Thank you for everything this chapter taught me.'],actions:['Ask yourself honestly: am I showing up fully or am I already half out the door?','Are you contributing to your team\'s culture today or quietly eroding it?','Practice speaking positively about your workplace, even in private conversations','If something is not working, have the direct conversation instead of quietly recruiting others to your frustration']}];
+
+var JOURNAL_PROMPTS=[{q:'What transformation did I create for a guest today, or what transformation will I create tomorrow?',secret:'Secret #3: Be a Transformer'},{q:'Where am I currently at cause in my career, and where am I still at effect?',secret:'Secret #8: Be at Cause'},{q:'What is one money belief I am actively replacing with an abundance mindset?',secret:'Secret #7: Why Wealth Wins'},{q:'What did I do today that a true professional does, even when it was hard?',secret:'Secret #4: Think Like a Pro'},{q:'Which step of the staircase am I on right now, and what is my next move?',secret:'Secret #10: Success Takes the Stairs'}];
+
+var WIN_ICONS={guest:'💇',money:'💰',skill:'✂️',mindset:'🧠',team:'🤝'};
+var WIN_COLORS={guest:'#FDF0F2',money:'#FBF6EC',skill:'#EDF5F0',mindset:'#EEF2FB',team:'#F5F0FB'};
+
+var DAILY_MESSAGES=['Your guests are walking in today hoping someone will truly see them. Be that person. Show up fully.','You are not just doing hair or nails or skin. You are rebuilding someone\'s confidence. Never forget that.','The difference between a good day and a great day behind the chair is intention. Set yours right now.','Ask the magic question today: What is the most important part of your visit? Then listen with everything you have.','Success is not given to the most talented. It goes to the most consistent. Show up. Do the work. Repeat.','You are the diamond ring, not the paper clip. Every guest who sits in your chair deserves your very best.','Rebook one guest today before they leave. One confident conversation can change your entire year financially.','Confidence is not something you wait to feel. It is something you build, one appointment at a time.','Your past does not define your future. It prepares you for it. You are exactly where you need to be.','Selling is serving. Every recommendation you make today is a gift you are giving your guests.','Be at cause today. Do not wait for a great day to happen to you. Go create one.','The front of the jersey matters more than the name on the back. Pour into your team today.','Wealth is not about what you keep. It is about the value you create. Create something extraordinary today.','Every step on the staircase matters. You may not see the top yet, but you are climbing. Keep going.','Loyalty to your craft, your guests, and your team is what separates those who last from those who quit.'];
+
+var DAILY_UNLOCKS=[{title:'The Magic Question',body:'Before your first guest today, commit to asking every single person: What is the most important part of your visit today? Write down what they say. You will be amazed what you discover.',secret:'Secret #3: Be a Transformer'},{title:'Practice Like Kobe',body:'Identify one technique you want to get faster at. Set a timer for 20 minutes today and practice it. Kobe Bryant started at 4 AM. You can find 20 minutes.',secret:'Secret #4: Think Like a Pro'},{title:'Rebook Script Challenge',body:'Today, rebook every single guest before they leave. Count how many say yes. That number is your retention rate in real time.',secret:'Secret #10: Success Takes the Stairs'},{title:'Energy Audit',body:'Before your first guest arrives, ask: what energy am I bringing into this space today? If it is not inspiring and professional, take 3 deep breaths, stand tall, and reset.',secret:'Secret #5: Dress to Impress'},{title:'One Recommendation',body:'Make one genuine product recommendation today that you truly believe will help your guest. Frame it as care, not selling.',secret:'Secret #2: Sales Skills'},{title:'The Diamond Ring Check',body:'Look at your last 5 appointments. Were you the paper clip or the diamond ring? Pick one guest today to give the full diamond ring experience.',secret:'Secret #9: Be a Beauty Buddy'},{title:'Color Analysis Practice',body:'Choose one guest today and do a quick color analysis. Notice their skin undertones, eye color, and natural hair color. Share one observation about what colors would make them glow.',secret:'Secret #9: Be a Beauty Buddy'},{title:'Wealth Mindset Reset',body:'Write down this statement before your first appointment: Every dollar I earn is proof that I served someone meaningfully. I am worthy of six figures because of the value I create every single day.',secret:'Secret #7: Why Wealth Wins'},{title:'Be at Cause Today',body:'Look at your schedule right now. For each guest, write one idea for how you could elevate their experience beyond what is booked. Show up with a vision.',secret:'Secret #8: Be at Cause'},{title:'Team Appreciation',body:'Do one thing today to pour into someone on your team. A genuine compliment, help with a task, or simply saying I see how hard you are working.',secret:'Secret #6: The Power of Team'},{title:'Confidence Builder',body:'Think of one service that makes you nervous. Today, commit to saying yes if it comes up instead of redirecting. Fear and excitement feel identical. You get to choose which one you call it.',secret:'Secret #1: Confidence'},{title:'The Staircase Check',body:'Where are you on the success staircase right now? Invisible, Crisis, Urgency, Stability, Abundance, or Success? Write it down. Then write one specific action that moves you to the next step.',secret:'Secret #10: Success Takes the Stairs'},{title:'Loyalty in Action',body:'Today, show up to every task and every guest interaction as if the salon owner is watching. Not because they are, but because that level of integrity is what separates pros from amateurs.',secret:'Bonus: Loyalty'},{title:'Dress with Intention',body:'Before you get dressed today, ask: does this outfit make me look like someone who can change a life? If not, change one thing. A belt, earrings, or shoes can transform an entire look.',secret:'Secret #5: Dress to Impress'},{title:'Selling is Serving',body:'Every time you feel hesitant to recommend something today, replace the word selling with serving. I am not selling a product. I am serving my guest by giving them the tools to feel this good every day.',secret:'Secret #2: Sales Skills'},{title:'Guest Transformation Log',body:'At the end of today, write down one specific transformation you created. Not just did a color. Write who they were when they walked in, and who they were when they walked out.',secret:'Secret #3: Be a Transformer'},{title:'The 5 Minute Vision',body:'Spend 5 minutes this morning before your first guest visualizing the ideal version of your day. See each appointment going beautifully. What you see, you create.',secret:'Secret #8: Be at Cause'},{title:'Price Per Minute Awareness',body:'Pick your most booked service today. Calculate your price per minute: divide the price by the minutes it takes. How could you add value to that service without adding more than 5 minutes?',secret:'Secret #10: Success Takes the Stairs'},{title:'The Abundance Shift',body:'Every time you catch yourself thinking money is tight, stop and replace it with: How can I create more value today? Scarcity is a mindset. Abundance is a choice you make every morning.',secret:'Secret #7: Why Wealth Wins'},{title:'Build a Guest Connection',body:'Today, remember one personal detail about each guest before they sit down. When a guest feels truly remembered, they never leave.',secret:'Secret #9: Be a Beauty Buddy'},{title:'Professional Standards',body:'A professional does the work because it needs to be done, not just when they feel like it. Identify one thing you have been avoiding in your career. Do it today. That is what pros do.',secret:'Secret #4: Think Like a Pro'},{title:'Persuasion Practice',body:'Today, practice persuasion over convincing. When a guest shows you an inspiration photo, before you explain anything, ask: What do you love most about this look? Listen first. Guide second.',secret:'Secret #2: Sales Skills'},{title:'Celebrate a Win',body:'Before you go home today, write down one win from the day no matter how small. Wins compound. Start counting them.',secret:'Secret #10: Success Takes the Stairs'},{title:'The Butterfly Moment',body:'Think about where you started in this industry versus where you are now. You have already transformed. The struggle you went through was not punishment, it was preparation. You earned your wings.',secret:'Your Journey'},{title:'Synergy in Action',body:'Today, notice one moment where working with your team made something better than you could have done alone. Write it down. That is synergy. That is why the team wins.',secret:'Secret #6: The Power of Team'},{title:'Speak Like a Transformer',body:'Today, eliminate this phrase: I cannot do that. Replace it with: Here is what I can do. Even small language shifts change how guests experience you.',secret:'Secret #3: Be a Transformer'},{title:'Commit to the Stairs',body:'Today, say yes to one thing that is outside your comfort zone. A service, a conversation, a skill. Every yes to discomfort builds the foundation that holds up your future.',secret:'Secret #10: Success Takes the Stairs'},{title:'Morning Intention',body:'Write down three words that describe the beauty professional you are committed to being today. Not who you were yesterday. Who you are choosing to be right now.',secret:'All 10 Secrets'},{title:'Your Six Figure Path',body:'Open the Numbers tab today and fill in your six figure goal calculator. Seeing the exact hourly number you need to generate makes the goal real and specific. Vague goals stay dreams. Specific goals become plans.',secret:'Secret #10: Success Takes the Stairs'},{title:'Gratitude and Growth',body:'Today, find one moment to feel genuine gratitude for the gift of doing work that transforms lives. That gratitude is fuel. Let it push you forward.',secret:'Your Journey'},{title:'Loyalty to Yourself',body:'Did you open this app today? That is loyalty to yourself. Did you complete a habit? That is loyalty to your future. Keep showing up. It always pays off.',secret:'Bonus: Loyalty'}];
+
+var STREAK_MILESTONES={7:{icon:'🔥',title:'7 Days Active!',sub:'One week of investing in yourself',msg:'Seven days in this app. Do you know how rare that is? Most people download something and never come back. You keep showing up. You are already ahead of 90% of beauty professionals in this industry.'},14:{icon:'💪',title:'14 Days Active!',sub:'Two weeks of daily growth',msg:'Fourteen days of investing in yourself. Your guests can feel the difference even if they cannot name it. A professional who keeps showing up is a professional people trust. You are becoming that person.'},30:{icon:'⭐',title:'30 Days Active!',sub:'One month of showing up for yourself',msg:'Thirty days. You have officially built a habit. You are not the same beauty pro you were a month ago. Every single day you opened this app was a vote for the future you are building. We are so proud of you.'},60:{icon:'💎',title:'60 Days Active!',sub:'Two months of unstoppable growth',msg:'Sixty days of choosing growth. This is not luck. This is who you are becoming. The stylists who hit six figures just refused to stop showing up. Just like you.'},90:{icon:'👑',title:'90 Days Active!',sub:'Three months of investing in your future',msg:'Ninety days. You have done something extraordinary. In an industry where 80% quit within five years, you have spent 90 days investing in yourself. That is your edge. That is your future.'}};
+
+var SK='bpa_v2',BK='bpa_v2_bk';
+var S={name:'',streak:0,lastLoginDate:'',lastMsgDate:'',lastSummaryDate:'',affIdx:0,checks:{},checkDate:'',completedSecrets:[],celebratedStreaks:[],journal:[],wins:[],reflections:{}};
+var selectedCat='guest';
+
+function ss(){try{var j=JSON.stringify(S);localStorage.setItem(SK,j);localStorage.setItem(BK,j);}catch(e){}}
+function ls(){try{var r=localStorage.getItem(SK)||localStorage.getItem(BK);if(r){var p=JSON.parse(r);Object.keys(p).forEach(function(k){S[k]=p[k];});}}catch(e){}}
+function tds(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+
+function updateStreak(){
+  var t=tds();
+  if(S.lastLoginDate===t)return;
+  S.streak=(S.streak||0)+1;
+  S.lastLoginDate=t;
+  if(S.checkDate!==t){S.checks={};S.checkDate=t;}
+  ss();
+}
+
+function showModal(icon,title,sub,msg,extra){
+  document.getElementById('modal-icon').textContent=icon;
+  document.getElementById('modal-title').textContent=title;
+  document.getElementById('modal-sub').textContent=sub;
+  document.getElementById('modal-message').textContent=msg;
+  document.getElementById('modal-extra').innerHTML=extra||'';
+  document.getElementById('modal-overlay').classList.add('show');
+}
+function closeModal(){document.getElementById('modal-overlay').classList.remove('show');}
+
+function showDailyMsg(){
+  var t=tds();
+  if(S.lastMsgDate===t)return;
+  S.lastMsgDate=t;ss();
+  var idx=new Date().getDate()%DAILY_MESSAGES.length;
+  var h=new Date().getHours();
+  var tod=h<12?'morning':h<17?'afternoon':'evening';
+  setTimeout(function(){showModal('💌','Good '+tod+', '+S.name+'!','A message for you today',DAILY_MESSAGES[idx]);},1000);
+}
+
+function checkMilestone(){
+  var n=S.streak||1;
+  var m=STREAK_MILESTONES[n];
+  if(!m)return;
+  if(!S.celebratedStreaks)S.celebratedStreaks=[];
+  if(S.celebratedStreaks.indexOf(n)>-1)return;
+  S.celebratedStreaks.push(n);ss();
+  setTimeout(function(){showModal(m.icon,m.title,m.sub,m.msg);},2000);
+}
+
+function showWeeklySummary(){
+  var d=new Date();
+  if(d.getDay()!==1)return;
+  var ms=tds();
+  if(S.lastSummaryDate===ms)return;
+  S.lastSummaryDate=ms;ss();
+  var w1=(S.wins||[]).filter(function(w){return w.rawDate&&(new Date()-new Date(w.rawDate))/86400000<=7;}).length;
+  var j1=(S.journal||[]).filter(function(e){return e.rawDate&&(new Date()-new Date(e.rawDate))/86400000<=7;}).length;
+  var ex='<div class="weekly-grid"><div class="weekly-stat"><div class="weekly-stat-num">'+(S.streak||1)+'</div><div class="weekly-stat-label">Days Active</div></div><div class="weekly-stat"><div class="weekly-stat-num">'+(S.completedSecrets||[]).length+'</div><div class="weekly-stat-label">Secrets Done</div></div><div class="weekly-stat"><div class="weekly-stat-num">'+w1+'</div><div class="weekly-stat-label">Wins Logged</div></div><div class="weekly-stat"><div class="weekly-stat-num">'+j1+'</div><div class="weekly-stat-label">Journal Entries</div></div></div>';
+  setTimeout(function(){showModal('📊','Your Week in Review','Here is what you accomplished','Every number below represents a choice you made to invest in yourself and your career.',ex);},1500);
+}
+
+function renderDaily(){
+  var h=new Date().getHours();
+  document.getElementById('time-of-day').textContent=h<12?'morning':h<17?'afternoon':'evening';
+  document.getElementById('hero-name').textContent=S.name||'Beauty Pro';
+  var d=new Date();
+  document.getElementById('hero-date').textContent=d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+  document.getElementById('journal-date').textContent=d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+  var dy=Math.floor((d-new Date(d.getFullYear(),0,0))/86400000);
+  var u=DAILY_UNLOCKS[dy%DAILY_UNLOCKS.length];
+  document.getElementById('unlock-title').textContent=u.title;
+  document.getElementById('unlock-body').textContent=u.body;
+  document.getElementById('unlock-secret').textContent=u.secret;
+  var ai=S.affIdx||(d.getDate()%AFFIRMATIONS.length);
+  document.getElementById('aff-text').textContent='"'+AFFIRMATIONS[ai]+'"';
+  document.getElementById('stat-streak').textContent=S.streak||0;
+  document.getElementById('stat-secrets').textContent=(S.completedSecrets||[]).length;
+  var cl=document.getElementById('checklist');
+  cl.innerHTML='';
+  var done=0;
+  CHECKLIST.forEach(function(item){
+    if(S.checks[item.id])done++;
+    var div=document.createElement('div');
+    div.className='ci'+(S.checks[item.id]?' done':'');
+    div.innerHTML='<div class="ci-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></div><div class="ci-body"><div class="ci-title">'+item.title+'</div><div class="ci-desc">'+item.desc+'</div><span class="ci-tag">'+item.tag+'</span></div>';
+    (function(id){div.addEventListener('click',function(){toggleCheck(id);});})(item.id);
+    cl.appendChild(div);
+  });
+  document.getElementById('stat-tasks').textContent=done;
+  document.getElementById('prog-label').textContent=done+' / 12';
+  document.getElementById('prog-fill').style.width=Math.round(done/12*100)+'%';
+  if(done===12)toast('You completed every habit today! You are unstoppable!');
+}
+
+function toggleCheck(id){
+  S.checks[id]=!S.checks[id];ss();renderDaily();
+  if(S.checks[id]){var item=CHECKLIST.filter(function(c){return c.id===id;})[0];if(item)toast(item.title+' complete. Keep going!');}
+}
+
+function nextAff(){S.affIdx=((S.affIdx||0)+1)%AFFIRMATIONS.length;ss();document.getElementById('aff-text').textContent='"'+AFFIRMATIONS[S.affIdx]+'"';}
+function prevAff(){S.affIdx=((S.affIdx||0)-1+AFFIRMATIONS.length)%AFFIRMATIONS.length;ss();document.getElementById('aff-text').textContent='"'+AFFIRMATIONS[S.affIdx]+'"';}
+
+function renderSecretsGrid(){
+  var gc=document.getElementById('secret-cards');
+  gc.innerHTML='';
+  SECRETS.forEach(function(s){
+    var done=(S.completedSecrets||[]).indexOf(s.num)>-1;
+    var div=document.createElement('div');
+    div.className='sc'+(done?' completed':'');
+    var badge=s.isBonus?'<span class="sc-badge badge-bonus">Bonus</span>':done?'<span class="sc-badge badge-done">Done</span>':'<span class="sc-badge badge-new">Read</span>';
+    div.innerHTML='<div class="sc-header"><div class="sc-num">'+(s.isBonus?'★':s.num)+'</div><div class="sc-info"><div class="sc-title">'+s.title+'</div><div class="sc-sub">'+s.sub+'</div></div>'+badge+'</div>';
+    (function(secret){div.addEventListener('click',function(){openSecret(secret);});})(s);
+    gc.appendChild(div);
+  });
+  updateRing();
+}
+
+function updateRing(){
+  var pct=((S.completedSecrets||[]).length)/SECRETS.length;
+  var el=document.getElementById('ring-prog');
+  if(el)el.style.strokeDashoffset=150.8-(150.8*pct);
+  var n=(S.completedSecrets||[]).length;
+  var rt=document.getElementById('ring-title');
+  var rs=document.getElementById('ring-sub');
+  if(rt)rt.textContent=n===0?'Start your journey':n===SECRETS.length?'All secrets mastered!':n+' of '+SECRETS.length+' secrets complete';
+  if(rs)rs.textContent=n===0?'Complete secrets to track progress':n===SECRETS.length?'You are living the book!':'Keep going. You are building momentum.';
+}
+
+function openSecret(s){
+  document.getElementById('secrets-list').classList.add('hide');
+  var dw=document.getElementById('secret-detail');
+  dw.classList.add('show');
+  var done=(S.completedSecrets||[]).indexOf(s.num)>-1;
+  var sh=(s.scripts||[]).map(function(sc){return '<div class="script-box">'+sc+'</div>';}).join('');
+  var ah=(s.actions||[]).map(function(a){return '<li><div class="action-dot"></div><div>'+a+'</div></li>';}).join('');
+  var sr=(S.reflections||{})[s.num]||'';
+  dw.innerHTML='<div class="back-bar"><button id="back-btn">← Back to Secrets</button></div><div class="detail-hero"><div class="detail-secret-num">'+(s.isBonus?'Bonus Chapter':'Secret #'+s.num)+'</div><div class="detail-title">'+s.title+'</div><div class="detail-sub">'+s.sub+'</div></div><div class="detail-body"><div class="detail-card"><div class="detail-card-head">The Core Truth</div><div class="detail-card-body"><p>'+s.intro+'</p></div></div><div class="detail-card"><div class="detail-card-head">The Story</div><div class="detail-card-body"><p>'+s.story+'</p></div></div><div class="detail-card"><div class="detail-card-head">The Key Insight</div><div class="detail-card-body"><p>'+s.insight+'</p></div></div>'+(sh?'<div class="detail-card"><div class="detail-card-head">Scripts That Work</div><div class="detail-card-body">'+sh+'</div></div>':'')+'<div class="detail-card"><div class="detail-card-head">Your Action Steps</div><div class="detail-card-body"><ul class="action-items">'+ah+'</ul></div></div></div><div class="reflection-area"><div class="ref-label">My Reflection</div><textarea class="ref-input" id="ref-input" placeholder="How will you apply this secret this week?">'+sr+'</textarea></div><button class="complete-lesson-btn '+(done?'already':'')+'" id="complete-btn">'+(done?'Secret Mastered':'Mark as Complete')+'</button>';
+  document.getElementById('back-btn').addEventListener('click',function(){closeSecret(s.num);});
+  document.getElementById('complete-btn').addEventListener('click',function(){completeSecret(s.num);});
+  document.getElementById('screen-secrets').scrollTop=0;
+}
+
+function closeSecret(num){
+  var re=document.getElementById('ref-input');
+  if(re&&num){if(!S.reflections)S.reflections={};S.reflections[num]=re.value;ss();}
+  document.getElementById('secrets-list').classList.remove('hide');
+  var dw=document.getElementById('secret-detail');
+  dw.classList.remove('show');dw.innerHTML='';
+  renderSecretsGrid();
+}
+
+function completeSecret(num){
+  var re=document.getElementById('ref-input');
+  if(re){if(!S.reflections)S.reflections={};S.reflections[num]=re.value;}
+  if(!S.completedSecrets)S.completedSecrets=[];
+  if(S.completedSecrets.indexOf(num)===-1){S.completedSecrets.push(num);ss();toast('Secret #'+num+' mastered! You are building something real.');}
+  closeSecret(num);
+}
+
+function renderJournal(){
+  var body=document.getElementById('journal-prompts');
+  body.innerHTML='';
+  JOURNAL_PROMPTS.forEach(function(p,i){
+    var div=document.createElement('div');
+    div.className='jp';
+    div.innerHTML='<div class="jp-q">'+p.q+'<div class="jp-secret">'+p.secret+'</div></div><textarea class="jp-a" id="jp-'+i+'" placeholder="Write freely..."></textarea>';
+    body.appendChild(div);
+  });
+  renderPastEntries();
+}
+
+function saveJournal(){
+  var ans=[];
+  JOURNAL_PROMPTS.forEach(function(p,i){var el=document.getElementById('jp-'+i);if(el&&el.value.trim())ans.push(el.value.trim());});
+  if(!ans.length){toast('Write something first. Even one sentence.');return;}
+  var d=new Date();
+  if(!S.journal)S.journal=[];
+  S.journal.unshift({date:d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'}),rawDate:d.toISOString(),text:ans.join(' | ')});
+  if(S.journal.length>30)S.journal=S.journal.slice(0,30);
+  ss();
+  JOURNAL_PROMPTS.forEach(function(p,i){var el=document.getElementById('jp-'+i);if(el)el.value='';});
+  renderPastEntries();
+  toast('Reflection saved. Self-awareness is your superpower.');
+}
+
+function renderPastEntries(){
+  var el=document.getElementById('past-entries');
+  if(!S.journal||!S.journal.length){el.innerHTML='';return;}
+  el.innerHTML='<div class="pe-head">Past Reflections</div>';
+  S.journal.slice(0,5).forEach(function(e){
+    var c=document.createElement('div');
+    c.className='pe-card';
+    var txt=e.text.length>180?e.text.slice(0,180)+'...':e.text;
+    c.innerHTML='<div class="pe-date">'+e.date+'</div><div class="pe-text">'+txt+'</div>';
+    el.appendChild(c);
+  });
+}
+
+function calcGoal(){
+  var a=+document.getElementById('ig-annual').value,comm=+document.getElementById('ig-commission').value,days=+document.getElementById('ig-days').value||5,w=+document.getElementById('ig-weeks').value||48,h=+document.getElementById('ig-hours').value||8;
+  var res=document.getElementById('ig-result');
+  if(a>0&&comm>0){res.textContent='$'+(a/(comm/100)/(w*days*h)).toFixed(2)+'/hr';}else if(a>0){res.textContent='Enter your commission rate';}else{res.textContent='—';}
+}
+
+function calcPPM(){
+  var price=+document.getElementById('ppm-price').value,mins=+document.getElementById('ppm-mins').value;
+  var ib=document.getElementById('ppm-insight'),val=document.getElementById('ppm-val');
+  if(price>0&&mins>0){var ppm=price/mins;val.textContent='$'+ppm.toFixed(2)+'/min';ib.style.display='block';if(ppm>=2)ib.textContent='Excellent! At $'+ppm.toFixed(2)+'/min you are operating in 6-figure territory.';else if(ppm>=1)ib.textContent='Good baseline at $'+ppm.toFixed(2)+'/min. Consider add-ons to increase without adding much time.';else ib.textContent='At $'+ppm.toFixed(2)+'/min, focus on reducing your time through efficiency and practice.';}else{ib.style.display='none';val.textContent='—';}
+}
+
+function calcRetention(){
+  var nc=+document.getElementById('ret-new').value,t=+document.getElementById('ret-ticket').value,cur=+document.getElementById('ret-current').value,tgt=+document.getElementById('ret-target').value;
+  var ib=document.getElementById('ret-insight'),val=document.getElementById('ret-val');
+  if(nc>0&&t>0&&cur>0&&tgt>0&&tgt>cur){var ex=((tgt-cur)/100)*nc*t*12;val.textContent='$'+Math.round(ex).toLocaleString();ib.style.display='block';ib.textContent='By improving retention from '+cur+'% to '+tgt+'%, you would generate an additional $'+Math.round(ex).toLocaleString()+' per year without adding a single new guest.';}else{ib.style.display='none';val.textContent='—';}
+}
+
+function calcDailySales(){
+  var w=+document.getElementById('dsg-weekly').value,d=+document.getElementById('dsg-days').value||5;
+  document.getElementById('dsg-val').textContent=(w>0)?'$'+(w/d).toFixed(0):'—';
+}
+
+function renderWins(){
+  var list=document.getElementById('wins-list');
+  if(!S.wins||!S.wins.length){list.innerHTML='<div style="text-align:center;color:var(--muted);font-size:13px;padding:1.5rem 0">Log your first win. Every step counts.</div>';return;}
+  var cn={guest:'Guest Win',money:'Money Win',skill:'Skill Win',mindset:'Mindset Win',team:'Team Win'};
+  list.innerHTML='';
+  S.wins.forEach(function(w){
+    var c=document.createElement('div');
+    c.className='win-card';
+    c.innerHTML='<div class="win-icon" style="background:'+(WIN_COLORS[w.cat]||'#FBF6EC')+'">'+(WIN_ICONS[w.cat]||'⭐')+'</div><div class="win-card-body"><div class="win-card-date">'+w.date+'</div><div class="win-card-text">'+w.text+'</div><div class="win-card-cat">'+(cn[w.cat]||w.cat)+'</div></div>';
+    list.appendChild(c);
+  });
+}
+
+function showScreen(id){
+  var screens=['daily','secrets','journal','numbers','wins'];
+  screens.forEach(function(sid){
+    var sc=document.getElementById('screen-'+sid);
+    var nb=document.getElementById('nav-'+sid);
+    if(sc)sc.classList.remove('active');
+    if(nb)nb.classList.remove('active');
+  });
+  var target=document.getElementById('screen-'+id);
+  var navBtn=document.getElementById('nav-'+id);
+  if(target)target.classList.add('active');
+  if(navBtn)navBtn.classList.add('active');
+  if(id==='secrets')renderSecretsGrid();
+  if(id==='journal')renderJournal();
+  if(id==='wins')renderWins();
+  window.scrollTo(0,0);
+}
+
+function toast(msg){
+  var t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(t._t);
+  t._t=setTimeout(function(){t.classList.remove('show');},3000);
+}
+
+function startApp(){
+  var n=document.getElementById('ob-name').value.trim();
+  if(!n){document.getElementById('ob-name').focus();return;}
+  S.name=n;ss();
+  document.getElementById('screen-onboard').style.display='none';
+  document.getElementById('main-app').style.display='block';
+  initApp();
+  toast('Welcome, '+n+'! Your journey to 6 figures starts now.');
+}
+
+function initApp(){
+  updateStreak();renderDaily();renderSecretsGrid();renderJournal();renderWins();
+  showDailyMsg();checkMilestone();showWeeklySummary();
+}
+
+function wireNav(){
+  var nav=document.getElementById('main-nav');
+  if(!nav)return;
+  nav.addEventListener('click',function(e){
+    var btn=e.target.closest('.nav-item');
+    if(!btn||!nav.contains(btn))return;
+    e.preventDefault();
+    showScreen(btn.id.replace('nav-',''));
+  });
+}
+
+function boot(){
+  try{
+    ls();
+    wireNav();
+
+    if(S.name){
+      document.getElementById('screen-onboard').style.display='none';
+      document.getElementById('main-app').style.display='block';
+      initApp();
+    } else {
+      var sb=document.getElementById('start-btn');
+      if(sb)sb.addEventListener('click',startApp);
+      var ni=document.getElementById('ob-name');
+      if(ni)ni.addEventListener('keydown',function(e){if(e.key==='Enter')startApp();});
+    }
+
+    document.getElementById('aff-prev').addEventListener('click',prevAff);
+    document.getElementById('aff-next').addEventListener('click',nextAff);
+
+    var mc=document.getElementById('modal-close-btn');
+    if(mc)mc.addEventListener('click',closeModal);
+
+    document.getElementById('modal-overlay').addEventListener('click',function(e){if(e.target===this)closeModal();});
+    document.getElementById('save-journal-btn').addEventListener('click',saveJournal);
+
+    document.querySelectorAll('.win-cat-btn').forEach(function(btn){
+      btn.addEventListener('click',function(){
+        document.querySelectorAll('.win-cat-btn').forEach(function(b){b.classList.remove('active');});
+        btn.classList.add('active');selectedCat=btn.dataset.cat;
+      });
+    });
+
+    document.getElementById('add-win-btn').addEventListener('click',function(){
+      var txt=document.getElementById('win-input').value.trim();
+      if(!txt){toast('Describe your win first!');return;}
+      if(!S.wins)S.wins=[];
+      var d=new Date();
+      S.wins.unshift({text:txt,cat:selectedCat,date:d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}),rawDate:d.toISOString()});
+      if(S.wins.length>50)S.wins=S.wins.slice(0,50);
+      ss();document.getElementById('win-input').value='';renderWins();
+      toast('Win logged! Every win compounds.');
+    });
+
+    ['ig-annual','ig-commission','ig-days','ig-weeks','ig-hours'].forEach(function(id){var el=document.getElementById(id);if(el)el.addEventListener('input',calcGoal);});
+    ['ppm-price','ppm-mins'].forEach(function(id){var el=document.getElementById(id);if(el)el.addEventListener('input',calcPPM);});
+    ['ret-new','ret-ticket','ret-current','ret-target'].forEach(function(id){var el=document.getElementById(id);if(el)el.addEventListener('input',calcRetention);});
+    ['dsg-weekly','dsg-days'].forEach(function(id){var el=document.getElementById(id);if(el)el.addEventListener('input',calcDailySales);});
+  }catch(err){
+    console.error('Beauty Pro Accelerator failed to initialize:',err);
+  }
+}
+
+if(document.readyState==='loading'){
+  document.addEventListener('DOMContentLoaded',boot);
+}else{
+  boot();
+}
+</script>
+</body>
+</html>
